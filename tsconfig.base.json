@@ -15,7 +15,8 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@purple/interfaces": ["interfaces/src/index.ts"]
+      "@purple/interfaces": ["lib/interfaces/src/index.ts"],
+      "@purple/contract": ["lib/contract/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

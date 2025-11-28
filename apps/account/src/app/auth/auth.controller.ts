@@ -1,28 +1,30 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import {
+  ACCOUNT_LOGIN_TOPIC,
+  ACCOUNT_REGISTER_TOPIC,
+  AccountLoginRequest,
+  AccountLoginResponse,
+  AccountRegisterRequest,
+  AccountRegisterResponse,
+} from '@purple/contract';
+import { RMQRoute } from 'nestjs-rmq';
 
-export class RegisterDto {
-  email: string;
-  password: string;
-  displayName: string;
-}
-
-export class LoginDto {
-  email: string;
-  password: string;
-}
-
-@Controller('auth')
+@Controller()
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Post('register')
-  async register(@Body() dto: RegisterDto) {
+  @RMQRoute(ACCOUNT_REGISTER_TOPIC)
+  async register(
+    @Body() dto: AccountRegisterRequest
+  ): Promise<AccountRegisterResponse> {
     return this.authService.register(dto);
   }
 
-  @Post('login')
-  async login(@Body() { email, password }: LoginDto) {
+  @RMQRoute(ACCOUNT_LOGIN_TOPIC)
+  async login(
+    @Body() { email, password }: AccountLoginRequest
+  ): Promise<AccountLoginResponse> {
     const { id } = await this.authService.validateUser(email, password);
 
     return this.authService.login(id as string);
